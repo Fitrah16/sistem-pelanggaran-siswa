@@ -565,8 +565,33 @@
                 return;
             }
 
+            // Validate required fields
+            const studentName = document.getElementById('studentName').value;
+            const violationType = document.getElementById('violationType').value;
+            const violationPoints = document.getElementById('violationPoints').value;
+            const violationDate = document.getElementById('violationDate').value;
+
+            if (!studentName) {
+                showToast('Silakan pilih nama siswa!', 'error');
+                return;
+            }
+
+            if (!violationType) {
+                showToast('Silakan pilih jenis pelanggaran!', 'error');
+                return;
+            }
+
+            if (!violationPoints) {
+                showToast('Poin pelanggaran tidak valid!', 'error');
+                return;
+            }
+
+            if (!violationDate) {
+                showToast('Silakan pilih tanggal pelanggaran!', 'error');
+                return;
+            }
+
             const form = event.target;
-            const formData = new FormData(form);
             const addBtn = document.getElementById('addViolationBtn');
             const addBtnText = document.getElementById('addViolationBtnText');
             const addLoader = document.getElementById('addViolationLoader');
@@ -576,31 +601,44 @@
             addBtnText.textContent = 'Menyimpan...';
             addLoader.classList.remove('hidden');
 
-            const violationData = {
-                id: Date.now().toString(),
-                nama_siswa: document.getElementById('studentName').value,
-                jenis_pelanggaran: document.getElementById('violationType').value,
-                poin: parseInt(document.getElementById('violationPoints').value),
-                tanggal: document.getElementById('violationDate').value,
-                keterangan: document.getElementById('violationDescription').value,
-                status: 'aktif'
-            };
+            try {
+                const violationData = {
+                    id: Date.now().toString(),
+                    nama_siswa: studentName,
+                    jenis_pelanggaran: violationType,
+                    poin: parseInt(violationPoints),
+                    tanggal: violationDate,
+                    keterangan: document.getElementById('violationDescription').value || '',
+                    status: 'aktif'
+                };
 
-            const result = await window.dataSdk.create(violationData);
+                console.log('Attempting to save violation data:', violationData);
 
-            if (result.isOk) {
-                showToast('Pelanggaran berhasil ditambahkan!', 'success');
-                form.reset();
-                setDefaultDate();
-                switchTab('violations');
-            } else {
-                showToast('Gagal menambahkan pelanggaran. Silakan coba lagi.', 'error');
+                if (!window.dataSdk) {
+                    showToast('Sistem penyimpanan belum siap. Silakan refresh halaman.', 'error');
+                    return;
+                }
+
+                const result = await window.dataSdk.create(violationData);
+
+                if (result.isOk) {
+                    showToast('Pelanggaran berhasil ditambahkan!', 'success');
+                    form.reset();
+                    setDefaultDate();
+                    switchTab('violations');
+                } else {
+                    console.error('Failed to save violation:', result.error);
+                    showToast('Gagal menambahkan pelanggaran: ' + (result.error?.message || 'Kesalahan tidak diketahui'), 'error');
+                }
+            } catch (error) {
+                console.error('Error saving violation:', error);
+                showToast('Terjadi kesalahan saat menyimpan data. Silakan coba lagi.', 'error');
+            } finally {
+                // Reset button
+                addBtn.disabled = false;
+                addBtnText.textContent = '💾 Simpan Pelanggaran';
+                addLoader.classList.add('hidden');
             }
-
-            // Reset button
-            addBtn.disabled = false;
-            addBtnText.textContent = 'Simpan Pelanggaran';
-            addLoader.classList.add('hidden');
         }
 
         // Render violations table
@@ -1023,5 +1061,5 @@
         window.confirmDelete = confirmDelete;
         window.cancelDelete = cancelDelete;
     </script>
- <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'99dcdfd71695ffe4',t:'MTc2MzAyMjI4My4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'99dcf5c9f5800d7e',t:'MTc2MzAyMzE4Mi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
